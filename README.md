@@ -3,7 +3,7 @@
 **PCC-01 · A Controlled Comparison of Standalone and ZIP Delivery**  
 Brendon R. Coleman · 23 December 2026 · Research note and replication package · v0.1.0
 
-[Research page](https://brendonrcoleman.com/research/pdf-content-credentials/) · [Release files](https://github.com/noblebrendon-cloud/pdf-content-credentials/releases/tag/v0.1.0) · [Rights](RIGHTS.txt)
+[Version DOI 10.5281/zenodo.25553774](https://doi.org/10.5281/zenodo.25553774) · [Zenodo record](https://zenodo.org/records/25553774) · [Release files](https://github.com/noblebrendon-cloud/pdf-content-credentials/releases/tag/v0.1.0) · [Rights](RIGHTS.txt)
 
 What changes when the same PDF travels alone and inside a ZIP? One batch through the private ChatGPT Library contained three synthetic documents and one archive of those same bytes. All three PDFs delivered individually gained a linked C2PA manifest store. The archive and each of its members came back unchanged.
 
@@ -51,6 +51,8 @@ Brendon R. Coleman set the question and scope and authorized release. An AI agen
 
 ## Citation
 
-Coleman, B. R. (2026, December 23). *PDF Content Credentials: A Controlled Comparison of Standalone and ZIP Delivery* (PCC-01, version 0.1.0) [Research note and replication package]. [GitHub](https://github.com/noblebrendon-cloud/pdf-content-credentials/releases/tag/v0.1.0). [BibTeX](CITATION.bib).
+Coleman, B. R. (2026, December 23). *PDF Content Credentials: A Controlled Comparison of Standalone and ZIP Delivery* (PCC-01, version 0.1.0) [Research note and replication package]. Zenodo. [https://doi.org/10.5281/zenodo.25553774](https://doi.org/10.5281/zenodo.25553774) · [BibTeX](CITATION.bib)
+
+The [all-versions DOI](https://doi.org/10.5281/zenodo.25553773) follows the newest version.
 
 © 2026 Brendon R. Coleman. All rights reserved. See [RIGHTS.txt](RIGHTS.txt) for third-party notices.
