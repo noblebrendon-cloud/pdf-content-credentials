@@ -1,0 +1,84 @@
+name: Verify and publish PCC-01 v0.1.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/pcc-01.yml']
+permissions: {}
+env:
+  TARGET: 00e85c4eb2a52d2b6997a50ce8b2d78bc72d0eb5
+  GH_REPO: noblebrendon-cloud/pdf-content-credentials
+  TAG: v0.1.0
+jobs:
+  release:
+    if: github.repository == 'noblebrendon-cloud/pdf-content-credentials' && github.event.before == '00e85c4eb2a52d2b6997a50ce8b2d78bc72d0eb5' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: write
+    steps:
+      - name: Retrieve and verify the reviewed source files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GH_REPO/git/commits/$GITHUB_SHA" --jq '.parents[].sha')" = "$TARGET"
+          for file in PCC-01-Research-Note-v0.1.0.pdf PCC-01-Reading-Copy-v0.1.0.pdf PCC-01-v0.1.0.zip verify.py SHA256SUMS.txt; do
+            gh api "repos/$GH_REPO/contents/$file?ref=$TARGET" --jq .content | base64 --decode > "$file"
+          done
+          cat > expected.txt <<'EOF'
+          2d5cb0c77b31c7822275459f308fa2a4536f1b4e8cb542578d8272f44ee5db5b  PCC-01-Reading-Copy-v0.1.0.pdf
+          3be280104c961523c9d4e6d585c3750c683b6b09b26a97ee5df1189b9f93675f  PCC-01-Research-Note-v0.1.0.pdf
+          146d8526066c8877cad1937a7c829f74a3fd073117e7d4ca9e7cb05b3759b366  PCC-01-v0.1.0.zip
+          EOF
+          cmp expected.txt SHA256SUMS.txt
+          sha256sum --check --strict expected.txt
+      - name: Check the enclosed note and all study checksums
+        run: python3 -I -B verify.py
+      - name: Publish this exact revision once and compare all three downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cat > release.md <<'EOF'
+          **PCC-01 · Research note and replication package · 23 December 2026**
+          Brendon R. Coleman · v0.1.0 · All rights reserved
+          
+          In one paired batch, each of three synthetic PDFs gained 24,956 to 24,967 bytes on standalone delivery and a linked Content Credentials manifest store. All three files inside the shared ZIP remained byte-identical. The four pages matched within each of two rendering engines at both tested resolutions.
+          
+          The note then underwent a separate transfer. Compare the original Research Note with the Reading Copy. Each has the same four rendered pages at the tested settings. The second file retains the complete source and adds 24,987 bytes. The research page and repository explain the metadata differences.
+          
+          [Research page](https://brendonrcoleman.com/research/pdf-content-credentials/) · [Rights notice](https://github.com/noblebrendon-cloud/pdf-content-credentials/blob/v0.1.0/RIGHTS.txt)
+          
+          ## Reproduce
+          
+          Use the named **PCC-01-v0.1.0.zip** for the exact study archive. It retains the December 22 preparation labels. The GitHub-generated source archives also include the publication files. With the Python and Poppler dependencies listed in the study package, run the following in the extracted study directory.
+          
+          ```sh
+          python3 -I -B run.py test
+          python3 -I -B run.py replay
+          ```
+          
+          The agent-assisted study uses one account and one primary batch. It checks structural evidence and reader behavior. It does not identify a service component, validate signatures or establish authorship. No peer review.
+          
+          ## SHA-256
+          
+          ```text
+          2d5cb0c77b31c7822275459f308fa2a4536f1b4e8cb542578d8272f44ee5db5b  PCC-01-Reading-Copy-v0.1.0.pdf
+          3be280104c961523c9d4e6d585c3750c683b6b09b26a97ee5df1189b9f93675f  PCC-01-Research-Note-v0.1.0.pdf
+          146d8526066c8877cad1937a7c829f74a3fd073117e7d4ca9e7cb05b3759b366  PCC-01-v0.1.0.zip
+          ```
+          
+          © 2026 Brendon R. Coleman. All rights reserved.
+          EOF
+          gh api "repos/$GH_REPO/releases" --paginate --jq '.[].tag_name' > releases.txt
+          gh api "repos/$GH_REPO/git/matching-refs/tags/$TAG" --jq '.[].ref' > tags.txt
+          test ! -s releases.txt
+          test ! -s tags.txt
+          test "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          gh release create "$TAG" PCC-01-Research-Note-v0.1.0.pdf PCC-01-Reading-Copy-v0.1.0.pdf PCC-01-v0.1.0.zip --target "$TARGET" --title 'PDF Content Credentials · PCC-01 v0.1.0' --notes-file release.md
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq .object.sha)" = "$TARGET"
+          gh release view "$TAG" --json url,id,publishedAt,isDraft,isPrerelease,assets
+          gh release download "$TAG" --dir mirror --pattern 'PCC-01-*'
+          (cd mirror && sha256sum --check --strict ../expected.txt)
+          python3 -I -B verify.py --directory mirror
