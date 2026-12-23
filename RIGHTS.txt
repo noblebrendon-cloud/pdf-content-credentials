@@ -1,0 +1,6 @@
+PDF Content Credentials | PCC-01 v0.1.0
+Copyright © 2026 Brendon R. Coleman. All rights reserved.
+
+This release makes the research note, code, synthetic materials and measurements publicly accessible. No open license is granted for the original material. Third-party typefaces, software and service-generated Content Credentials remain subject to their respective terms. Font notices are included in the replication ZIP.
+
+The December 22 research note and replication package retain their original preparation labels. Brendon R. Coleman authorized publication of this snapshot on December 23, 2026. The private release record remains outside the public materials.
